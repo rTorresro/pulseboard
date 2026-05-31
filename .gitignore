@@ -1,0 +1,34 @@
+# --- Backend (Maven / Spring Boot) ---
+target/
+*.iml
+.idea/
+.mvn/
+mvnw
+mvnw.cmd
+.classpath
+.project
+.settings/
+
+# --- Frontend (Node / Vite) ---
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
+frontend/*.local
+
+# Legacy no-build frontend (kept on disk as a backup; not tracked)
+frontend.legacy/
+
+# --- OS / editor ---
+.DS_Store
+.vscode/
+*.swp
+*~
+
+# --- Logs ---
+*.log
+/tmp/pb-*.log
+
+# --- Env / secrets ---
+.env
+.env.*
+!.env.example

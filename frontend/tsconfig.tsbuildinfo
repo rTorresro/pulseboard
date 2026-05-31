@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/constants.ts","./src/main.tsx","./src/types.ts","./src/vite-env.d.ts","./src/components/charts.tsx","./src/components/icon.tsx","./src/components/taskmodal.tsx","./src/components/ui.tsx","./src/pages/analytics.tsx","./src/pages/auth.tsx","./src/pages/calendar.tsx","./src/pages/dashboard.tsx"],"version":"5.9.3"}
