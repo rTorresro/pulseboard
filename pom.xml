@@ -20,6 +20,10 @@
     <properties>
         <java.version>17</java.version>
         <jjwt.version>0.12.6</jjwt.version>
+        <!-- Spring Boot 3.3.5 ships Lombok 1.18.34, which fails on Java 24+
+             with "TypeTag :: UNKNOWN". 1.18.38 also handles nested records inside
+             Lombok-annotated classes. -->
+        <lombok.version>1.18.38</lombok.version>
     </properties>
 
     <dependencies>

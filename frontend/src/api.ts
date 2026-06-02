@@ -153,8 +153,7 @@ export const analytics = {
       completionRate: Math.round((sumToday.completionRate || 0) * 100),
       avgStartDelayMin: sumToday.planVsRealityGapMinutes != null
         ? Math.round(sumToday.planVsRealityGapMinutes)
-        : null,
-      hasAnyCompletedEver: streaks.lastCompletedDate != null,
+        : 0,
     };
   },
 

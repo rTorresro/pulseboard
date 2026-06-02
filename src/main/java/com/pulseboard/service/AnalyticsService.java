@@ -12,6 +12,7 @@ import com.pulseboard.repository.projection.StreakProjection;
 import com.pulseboard.repository.projection.SummaryProjection;
 import com.pulseboard.repository.projection.WeeklyProjection;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +24,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -31,6 +33,7 @@ public class AnalyticsService {
     private final TaskRepository taskRepository;
 
     public AnalyticsSummaryResponse getSummary(Long userId, LocalDate from, LocalDate to) {
+        log.debug("Computing summary: userId={} from={} to={}", userId, from, to);
         SummaryProjection p = taskRepository.summarize(userId, dayStart(from), dayStart(to.plusDays(1)));
         long planned = nullToZero(p.getTotalPlanned());
         long completed = nullToZero(p.getTotalCompleted());

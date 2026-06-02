@@ -12,6 +12,7 @@ import com.pulseboard.repository.TaskRepository;
 import com.pulseboard.repository.TaskSpecifications;
 import com.pulseboard.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +23,7 @@ import java.util.List;
 
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TaskService {
@@ -41,7 +43,10 @@ public class TaskService {
                 .scheduledStart(req.scheduledStart())
                 .scheduledEnd(req.scheduledEnd())
                 .build();
-        return TaskResponse.from(taskRepository.save(task));
+        Task saved = taskRepository.save(task);
+        log.info("Task created: id={} userId={} contextType={} title='{}'",
+                saved.getId(), userId, saved.getContextType(), saved.getTitle());
+        return TaskResponse.from(saved);
     }
 
     @Transactional(readOnly = true)
@@ -83,6 +88,7 @@ public class TaskService {
         if (req.contextType() != null) task.setContextType(req.contextType());
         if (req.scheduledStart() != null) task.setScheduledStart(req.scheduledStart());
         if (req.scheduledEnd() != null) task.setScheduledEnd(req.scheduledEnd());
+        log.info("Task updated: id={} userId={}", taskId, userId);
         return TaskResponse.from(task);
     }
 
@@ -93,6 +99,8 @@ public class TaskService {
         if (req.actualStart() != null) task.setActualStart(req.actualStart());
         if (req.actualEnd() != null) task.setActualEnd(req.actualEnd());
         if (req.energyRating() != null) task.setEnergyRating(req.energyRating());
+        log.info("Task completed: id={} userId={} energyRating={}",
+                taskId, userId, req.energyRating());
         return TaskResponse.from(task);
     }
 
@@ -100,6 +108,7 @@ public class TaskService {
     public TaskResponse abandon(Long userId, Long taskId) {
         Task task = findOwned(userId, taskId);
         task.setStatus(TaskStatus.ABANDONED);
+        log.info("Task abandoned: id={} userId={}", taskId, userId);
         return TaskResponse.from(task);
     }
 
@@ -107,6 +116,7 @@ public class TaskService {
     public void delete(Long userId, Long taskId) {
         Task task = findOwned(userId, taskId);
         taskRepository.delete(task);
+        log.info("Task deleted: id={} userId={}", taskId, userId);
     }
 
     private Task findOwned(Long userId, Long taskId) {

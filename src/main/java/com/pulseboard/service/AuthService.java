@@ -9,6 +9,7 @@ import com.pulseboard.repository.StreakRepository;
 import com.pulseboard.repository.UserRepository;
 import com.pulseboard.security.JwtService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 import static org.springframework.http.HttpStatus.CONFLICT;
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -29,6 +31,7 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.email())) {
+            log.warn("Registration rejected — email already exists: {}", request.email());
             throw new ResponseStatusException(CONFLICT, "Email already registered");
         }
 
@@ -44,18 +47,24 @@ public class AuthService {
                 .longestStreak(0)
                 .build());
 
+        log.info("User registered: userId={} email={}", user.getId(), user.getEmail());
         return toResponse(user);
     }
 
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(request.email())
-                .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "Invalid credentials"));
+                .orElseThrow(() -> {
+                    log.warn("Login failed — unknown email: {}", request.email());
+                    return new ResponseStatusException(UNAUTHORIZED, "Invalid credentials");
+                });
 
         if (!passwordEncoder.matches(request.password(), user.getPassword())) {
+            log.warn("Login failed — bad password for userId={} email={}", user.getId(), user.getEmail());
             throw new ResponseStatusException(UNAUTHORIZED, "Invalid credentials");
         }
 
+        log.info("User logged in: userId={} email={}", user.getId(), user.getEmail());
         return toResponse(user);
     }
 

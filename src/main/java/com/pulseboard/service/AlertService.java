@@ -9,18 +9,19 @@ import com.pulseboard.repository.TaskRepository;
 import com.pulseboard.repository.projection.ContextBreakdownProjection;
 import com.pulseboard.repository.projection.StreakProjection;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -35,11 +36,16 @@ public class AlertService {
     private final TaskRepository taskRepository;
 
     public List<AlertResponse> getActiveAlerts(Long userId) {
+        return getActiveAlerts(userId, Instant.now());
+    }
+
+    /** Package-private overload that takes a fixed `now`, used by tests for time-deterministic assertions. */
+    List<AlertResponse> getActiveAlerts(Long userId, Instant now) {
         List<AlertResponse> alerts = new ArrayList<>();
-        Instant now = Instant.now();
         alerts.addAll(detectAtRiskTasks(userId, now));
         alerts.addAll(detectPatternWarnings(userId, now));
         detectStreakAtRisk(userId, now).ifPresent(alerts::add);
+        log.debug("Computed {} alerts for userId={}", alerts.size(), userId);
         return alerts;
     }
 
@@ -85,7 +91,7 @@ public class AlertService {
     }
 
     private Optional<AlertResponse> detectStreakAtRisk(Long userId, Instant now) {
-        if (LocalTime.now(ZoneOffset.UTC).getHour() < STREAK_RISK_HOUR_UTC) {
+        if (now.atZone(ZoneOffset.UTC).getHour() < STREAK_RISK_HOUR_UTC) {
             return Optional.empty();
         }
 
@@ -95,7 +101,7 @@ public class AlertService {
             return Optional.empty();
         }
 
-        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        LocalDate today = now.atZone(ZoneOffset.UTC).toLocalDate();
         if (today.equals(streak.getLastCompletedDate())) {
             return Optional.empty();
         }
